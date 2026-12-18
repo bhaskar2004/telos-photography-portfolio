@@ -1,0 +1,263 @@
+[
+  {
+    "id": 1,
+    "plateCode": "FR-01",
+    "src": "/photo1.jpg",
+    "title": "Misty Highlands",
+    "category": "Landscape",
+    "series": "Vol. 01 — Highlands",
+    "year": "2025",
+    "location": "Western Ghats, Karnataka",
+    "description": "Atmospheric landscape photography by Fresnel, capturing misty hills and lush green forests in India.",
+    "story": "Exposed shortly after dawn as monsoon mist rolled across the ridgeline. Rather than waiting for the clouds to clear, the composition leans into the muted contrast between wet canopy and suspended fog—leaving a lone pale structure anchored in the valley.",
+    "width": 1280,
+    "height": 960,
+    "slug": "misty-highlands",
+    "exif": {
+      "camera": "Fujifilm X-T5",
+      "lens": "XF 35mm f/1.4 R",
+      "focalLength": "35 mm",
+      "aperture": "f/5.6",
+      "shutter": "1/320 s",
+      "iso": 160
+    },
+    "edition": {
+      "paper": "Hahnemühle Photo Rag Baryta 315 gsm",
+      "size": "16 × 12 in (40.6 × 30.5 cm)",
+      "editionSize": "Edition of 15 + 2 AP",
+      "available": true
+    }
+  },
+  {
+    "id": 2,
+    "plateCode": "FR-02",
+    "src": "/photo2.jpg",
+    "title": "Urban Skyline",
+    "category": "Architecture",
+    "series": "Vol. 01 — Urban Silence",
+    "year": "2025",
+    "location": "Bengaluru, Karnataka",
+    "description": "Minimalist urban sunset by Fresnel, featuring power lines framing a glowing sun in Bengaluru.",
+    "story": "Looking upward from a quiet residential lane just before afternoon breaks. Utility lines slice diagonally across bright cumulus formations, turning everyday Bengaluru infrastructure into geometric tension against warm solar flare.",
+    "width": 1280,
+    "height": 960,
+    "slug": "urban-skyline",
+    "exif": {
+      "camera": "Fujifilm X-T5",
+      "lens": "XF 23mm f/2 R WR",
+      "focalLength": "23 mm",
+      "aperture": "f/8.0",
+      "shutter": "1/1000 s",
+      "iso": 125
+    },
+    "edition": {
+      "paper": "Hahnemühle Photo Rag Ultra Smooth 305 gsm",
+      "size": "16 × 12 in (40.6 × 30.5 cm)",
+      "editionSize": "Edition of 15 + 2 AP",
+      "available": true
+    }
+  },
+  {
+    "id": 3,
+    "plateCode": "FR-03",
+    "src": "/photo3.jpg",
+    "title": "Golden Hour Lake",
+    "category": "Landscape",
+    "series": "Vol. 01 — Highlands",
+    "year": "2025",
+    "location": "Nandi Valley Basin, Karnataka",
+    "description": "Serene lakeside at golden hour by Fresnel, distant mountains reflecting in calm water.",
+    "story": "Captured in the final twenty minutes of daylight along a still reservoir edge. The low sun drops behind stepped hill silhouettes, casting an unbroken copper column across wind-rippled water.",
+    "width": 1280,
+    "height": 963,
+    "slug": "golden-hour-lake",
+    "exif": {
+      "camera": "Fujifilm X-T5",
+      "lens": "XF 23mm f/2 R WR",
+      "focalLength": "23 mm",
+      "aperture": "f/7.1",
+      "shutter": "1/640 s",
+      "iso": 125
+    },
+    "edition": {
+      "paper": "Hahnemühle Photo Rag Baryta 315 gsm",
+      "size": "20 × 15 in (50.8 × 38.1 cm)",
+      "editionSize": "Edition of 10 + 2 AP",
+      "available": true
+    }
+  },
+  {
+    "id": 4,
+    "plateCode": "FR-04",
+    "src": "/photo4.jpg",
+    "title": "Dusk Silhouette",
+    "category": "Editorial",
+    "series": "Vol. 01 — Monochrome Studies",
+    "year": "2025",
+    "location": "Coastal Karnataka",
+    "description": "Palm trees silhouetted against a dramatic monochrome sky at dusk, an archival capture by Fresnel.",
+    "story": "Rendered in deep silver-gelatin inspired monochrome as rainclouds gathered along the horizon. A solitary palm breaks the mid-frame tree line while a distant porch lamp pierces the darkening edge.",
+    "width": 1280,
+    "height": 960,
+    "slug": "dusk-silhouette",
+    "exif": {
+      "camera": "Fujifilm X-T5",
+      "lens": "XF 35mm f/1.4 R",
+      "focalLength": "35 mm",
+      "aperture": "f/4.0",
+      "shutter": "1/160 s",
+      "iso": 400
+    },
+    "edition": {
+      "paper": "Canson Platine Fibre Rag 310 gsm",
+      "size": "16 × 12 in (40.6 × 30.5 cm)",
+      "editionSize": "Edition of 12 + 2 AP",
+      "available": true
+    }
+  },
+  {
+    "id": 5,
+    "plateCode": "FR-05",
+    "src": "/photo5.jpg",
+    "title": "Eternal Rose",
+    "category": "Still Life",
+    "series": "Vol. 01 — Monochrome Studies",
+    "year": "2025",
+    "location": "Bengaluru Studio, India",
+    "description": "Fine-art monochrome study of a backlit rose held to afternoon glare by Fresnel.",
+    "story": "A single bloom held directly into harsh afternoon flare so only the translucent outer petals hold light. The hand beneath anchors the frame in human presence—fragile, fleeting, and deliberately unpolished.",
+    "width": 1280,
+    "height": 960,
+    "slug": "eternal-rose",
+    "exif": {
+      "camera": "Fujifilm X-T5",
+      "lens": "XF 50mm f/2 R WR",
+      "focalLength": "50 mm",
+      "aperture": "f/2.8",
+      "shutter": "1/800 s",
+      "iso": 160
+    },
+    "edition": {
+      "paper": "Hahnemühle Platinum Rag 300 gsm",
+      "size": "16 × 12 in (40.6 × 30.5 cm)",
+      "editionSize": "Edition of 10 + 2 AP",
+      "available": true
+    }
+  },
+  {
+    "id": 6,
+    "plateCode": "FR-06",
+    "src": "/photo6.jpg",
+    "title": "Twilight Branches",
+    "category": "Landscape",
+    "series": "Vol. 01 — Monochrome Studies",
+    "year": "2025",
+    "location": "Indiranagar, Bengaluru",
+    "description": "Tree canopy and utility lines silhouetted against fading twilight with a crescent moon above.",
+    "story": "Taken looking straight up beneath avenue rain trees just after sunset. Between layered leaves and quiet overhead cables, a sliver of crescent moon settles near the center of the negative space.",
+    "width": 963,
+    "height": 1280,
+    "slug": "twilight-branches",
+    "exif": {
+      "camera": "Fujifilm X-T5",
+      "lens": "XF 35mm f/1.4 R",
+      "focalLength": "35 mm",
+      "aperture": "f/2.8",
+      "shutter": "1/125 s",
+      "iso": 640
+    },
+    "edition": {
+      "paper": "Canson Platine Fibre Rag 310 gsm",
+      "size": "12 × 16 in (30.5 × 40.6 cm)",
+      "editionSize": "Edition of 15 + 2 AP",
+      "available": true
+    }
+  },
+  {
+    "id": 7,
+    "plateCode": "FR-07",
+    "src": "/photo7.jpg",
+    "title": "Village Oasis",
+    "category": "Documentary",
+    "series": "Vol. 01 — Field Dispatches",
+    "year": "2025",
+    "location": "Deccan Countryside, India",
+    "description": "Crystal-clear borewell water gushing into an irrigation pond amid rural fields, documented by Fresnel.",
+    "story": "A fast-shutter study of groundwater surging into an agricultural holding pond at mid-morning. Freezing the turbulence turns moving water into sculpted glass against quiet pastures beyond.",
+    "width": 960,
+    "height": 1280,
+    "slug": "village-oasis",
+    "exif": {
+      "camera": "Fujifilm X-T5",
+      "lens": "XF 23mm f/2 R WR",
+      "focalLength": "23 mm",
+      "aperture": "f/4.0",
+      "shutter": "1/2000 s",
+      "iso": 200
+    },
+    "edition": {
+      "paper": "Hahnemühle Photo Rag Baryta 315 gsm",
+      "size": "12 × 16 in (30.5 × 40.6 cm)",
+      "editionSize": "Edition of 15 + 2 AP",
+      "available": true
+    }
+  },
+  {
+    "id": 9,
+    "plateCode": "FR-08",
+    "src": "/photo9.jpg",
+    "title": "Nature's Geometry",
+    "category": "Macro",
+    "series": "Vol. 01 — Botanics",
+    "year": "2026",
+    "location": "Lalbagh Botanical Garden, Bengaluru",
+    "description": "Botanical study of cascading compound leaves in deep bottle-green tones by Fresnel.",
+    "story": "Underexposed intentionally to let surrounding foliage recede into near-black shadow, allowing the rhythmic symmetry of every leaflet vein to hold the frame in quiet emerald stillness.",
+    "width": 960,
+    "height": 1280,
+    "slug": "natures-geometry",
+    "exif": {
+      "camera": "Fujifilm X-T5",
+      "lens": "XF 50mm f/2 R WR",
+      "focalLength": "50 mm",
+      "aperture": "f/4.0",
+      "shutter": "1/250 s",
+      "iso": 200
+    },
+    "edition": {
+      "paper": "Hahnemühle Photo Rag Pearl 320 gsm",
+      "size": "12 × 16 in (30.5 × 40.6 cm)",
+      "editionSize": "Edition of 15 + 2 AP",
+      "available": true
+    }
+  },
+  {
+    "id": 10,
+    "plateCode": "FR-09",
+    "src": "/photo10.jpg",
+    "title": "Evergreen Depth",
+    "category": "Macro",
+    "series": "Vol. 01 — Botanics",
+    "year": "2026",
+    "location": "Bengaluru, India",
+    "description": "Close-up study of dense cypress foliage emerging from shadow, captured by Fresnel Photography.",
+    "story": "Soft overcast light skims only the outer needles of an evergreen cypress while the interior drops into obsidian depth—echoing the tonal quietude of nineteenth-century platinum prints.",
+    "width": 842,
+    "height": 1280,
+    "slug": "evergreen-depth",
+    "exif": {
+      "camera": "Fujifilm X-T5",
+      "lens": "XF 50mm f/2 R WR",
+      "focalLength": "50 mm",
+      "aperture": "f/3.2",
+      "shutter": "1/200 s",
+      "iso": 320
+    },
+    "edition": {
+      "paper": "Hahnemühle Platinum Rag 300 gsm",
+      "size": "11 × 16.5 in (28 × 42 cm)",
+      "editionSize": "Edition of 12 + 2 AP",
+      "available": true
+    }
+  }
+]

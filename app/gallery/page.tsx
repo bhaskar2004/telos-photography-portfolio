@@ -1,26 +1,22 @@
 import Navbar from "@/components/navbar"
 import { Gallery } from "@/components/gallery"
 import { GalleryHeader } from "@/components/gallery-header"
+import { SiteFooter } from "@/components/site-footer"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
   title: "Collection",
-  description: "Explore the complete Fresnel photography archive. A collection of archival moments and cinematic stories.",
+  description:
+    "Explore the complete Fresnel photography archive. Filter by discipline, inspect camera notes, or inquire about archival collector prints.",
 }
 
 export default function GalleryPage() {
   return (
-    <main className="min-h-svh">
+    <div className="relative z-10 min-h-svh bg-background">
       <Navbar />
-
       <GalleryHeader />
-
-      <Gallery detailed />
-
-      <footer className="px-6 py-24 md:px-12 border-t border-border flex justify-between items-end bg-background">
-        <span className="font-serif text-xl tracking-tighter text-foreground">Fresnel</span>
-        <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground">© {new Date().getFullYear()}</span>
-      </footer>
-    </main>
+      <Gallery detailed showSearch showViewControls hideHeader syncUrl />
+      <SiteFooter />
+    </div>
   )
 }

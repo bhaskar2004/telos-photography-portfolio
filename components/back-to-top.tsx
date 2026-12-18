@@ -5,47 +5,47 @@ import { motion, AnimatePresence } from "framer-motion"
 import { ArrowUp } from "lucide-react"
 
 export default function BackToTop() {
-    const [isVisible, setIsVisible] = useState(false)
+  const [isVisible, setIsVisible] = useState(false)
 
-    useEffect(() => {
-        const toggleVisibility = () => {
-            // Show button when page is scrolled more than 500px
-            if (window.scrollY > 500) {
-                setIsVisible(true)
-            } else {
-                setIsVisible(false)
-            }
-        }
-
-        window.addEventListener("scroll", toggleVisibility)
-        return () => window.removeEventListener("scroll", toggleVisibility)
-    }, [])
-
-    const scrollToTop = () => {
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth",
-        })
+  useEffect(() => {
+    const toggleVisibility = () => {
+      setIsVisible(window.scrollY > 500)
     }
 
-    return (
-        <AnimatePresence>
-            {isVisible && (
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                    className="fixed bottom-8 right-8 z-40 hidden md:block"
-                >
-                    <button
-                        onClick={scrollToTop}
-                        className="p-4 rounded-full bg-foreground text-background shadow-xl hover:shadow-2xl transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-foreground"
-                        aria-label="Back to top"
-                    >
-                        <ArrowUp className="w-5 h-5" />
-                    </button>
-                </motion.div>
-            )}
-        </AnimatePresence>
-    )
+    toggleVisibility()
+    window.addEventListener("scroll", toggleVisibility, { passive: true })
+    return () => window.removeEventListener("scroll", toggleVisibility)
+  }, [])
+
+  const scrollToTop = () => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReduced ? "auto" : "smooth",
+    })
+  }
+
+  return (
+    <AnimatePresence>
+      {isVisible && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.85, y: 12 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.85, y: 12 }}
+          transition={{ duration: 0.25 }}
+          className="fixed bottom-5 right-5 sm:bottom-8 sm:right-8 z-40"
+        >
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-foreground text-background border border-background/15 shadow-lg hover:scale-105 active:scale-95 transition-transform flex items-center justify-center"
+            aria-label="Back to top"
+            title="Back to top"
+          >
+            <ArrowUp className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+          </button>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
 }

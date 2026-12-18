@@ -1,960 +1,832 @@
-"use client";
+"use client"
 
-import Navbar from "@/components/navbar";
-import { Gallery } from "@/components/gallery";
-import Link from "next/link";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef, useState, useCallback } from "react";
+import Navbar from "@/components/navbar"
+import { Gallery } from "@/components/gallery"
+import { ContactForm } from "@/components/contact-form"
+import Image from "next/image"
+import Link from "next/link"
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion"
+import { useRef, useState } from "react"
 import {
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Instagram,
   ExternalLink,
   Mail,
   MapPin,
-} from "lucide-react";
-import Reveal from "@/components/reveal";
+  Camera,
+  Aperture,
+} from "lucide-react"
+import { photos, PORTRAIT_BLUR_DATA_URL, STUDIO_INFO } from "@/lib/data"
 
-// ─── Shared constants ─────────────────────────────────────────────────────────
+const EASE = [0.16, 1, 0.3, 1] as const
 
-const EASE = [0.16, 1, 0.3, 1] as const;
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// ABOUT SECTION
-// ═══════════════════════════════════════════════════════════════════════════════
+const HERO_PLATES = [
+  photos[0], // FR-01 Misty Highlands
+  photos[2], // FR-03 Golden Hour Lake
+  photos[5], // FR-06 Twilight Branches
+  photos[7], // FR-08 Nature's Geometry
+]
 
 const PILLARS = [
   {
     index: "01",
+    tag: "Composition",
     title: "Minimalism",
-    desc: "Strip away the noise. Reveal only what matters — the essential truth of the subject.",
+    desc: "Strip away visual noise to reveal only what holds meaning—the essential geometry and stillness of the subject.",
   },
   {
     index: "02",
+    tag: "Permanence",
     title: "Archival",
-    desc: "Timeless imagery that resists the ephemeral. Every frame is a permanent record.",
+    desc: "Timeless imagery built to outlast trends. Each frame is processed and printed as a lasting physical record.",
   },
   {
     index: "03",
+    tag: "Light & Texture",
     title: "Organic",
-    desc: "Natural light, authentic texture, imperfect beauty. No staging. No pretence.",
+    desc: "Natural window and twilight illumination, honest filmic grain, and lived imperfections without artificial staging.",
   },
   {
     index: "04",
+    tag: "Restraint",
     title: "Intentional",
-    desc: "The shutter clicks once. The moment is chosen, not chased.",
+    desc: "Deliberate patience before pressing the shutter. Every exposure is waited for and chosen, never chased.",
   },
-];
+]
+
+const CRAFT_SPECS = [
+  {
+    index: "01",
+    label: "Camera System",
+    title: "Fujifilm X-T5",
+    desc: "High-resolution APS-C sensor paired with classic mechanical exposure dials for unhurried field work.",
+  },
+  {
+    index: "02",
+    label: "Optical Lineup",
+    title: "23 / 35 / 50 mm Primes",
+    desc: "Fast fixed focal lengths chosen for crisp micro-contrast, natural perspective, and tonal depth.",
+  },
+  {
+    index: "03",
+    label: "Archival Papers",
+    title: "Hahnemühle & Canson",
+    desc: "300–320 gsm cotton rag and baryta surfaces selected individually for monochrome or deep color saturation.",
+  },
+  {
+    index: "04",
+    label: "Collector Editions",
+    title: "Signed & Numbered",
+    desc: "Limited runs of 10–15 prints per plate, titled and signed in pencil on the verso with certificate.",
+  },
+]
 
 const STATS = [
   { value: "7+", label: "Years Active" },
   { value: "340+", label: "Frames Archived" },
   { value: "12", label: "Series Completed" },
-  { value: "BLR", label: "Based In" },
-];
+  { value: "BLR", label: "Bengaluru Base" },
+]
+
+function scrollToSection(id: string) {
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  document.querySelector(id)?.scrollIntoView({
+    behavior: prefersReduced ? "auto" : "smooth",
+    block: "start",
+  })
+}
+
+function HeroSection() {
+  const [activeIdx, setActiveIdx] = useState(0)
+  const shouldReduce = useReducedMotion()
+  const activePlate = HERO_PLATES[activeIdx]
+
+  return (
+    <section
+      id="hero"
+      className="relative min-h-[680px] lg:min-h-dvh w-full flex flex-col justify-between pt-24 sm:pt-28 pb-8 px-5 sm:px-8 md:px-12 lg:px-16 xl:px-20 bg-transparent overflow-hidden"
+      aria-labelledby="hero-title"
+    >
+      {/* Full-width top status ticker */}
+      <div className="relative z-10 w-full flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-border/70">
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-[10px] tracking-[0.35em] uppercase text-muted-foreground">
+            VOL. 01 · ARCHIVAL PORTFOLIO
+          </span>
+          <span className="hidden sm:inline text-border" aria-hidden="true">
+            /
+          </span>
+          <span className="hidden sm:inline font-mono text-[10px] tracking-[0.25em] uppercase text-foreground/80">
+            Bengaluru, India
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <span
+            className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_var(--primary)]"
+            aria-hidden="true"
+          />
+          <span className="font-mono text-[10px] tracking-[0.3em] uppercase text-foreground/80">
+            {STUDIO_INFO.availability}
+          </span>
+        </div>
+      </div>
+
+      {/* Main Full-Screen Split Stage */}
+      <div className="relative z-10 w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-16 items-center py-8 lg:py-10">
+        {/* Left: Editorial Display Typography & Actions */}
+        <motion.div
+          initial={shouldReduce ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, ease: EASE }}
+          className="lg:col-span-6 flex flex-col justify-center gap-6 sm:gap-8"
+        >
+          <div className="space-y-4">
+            <p className="inline-flex items-center gap-2.5 font-mono text-[10px] tracking-[0.4em] uppercase text-primary font-semibold">
+              <Aperture className="w-3.5 h-3.5" aria-hidden="true" />
+              Fine Art &amp; Editorial Photography
+            </p>
+
+            <h1
+              id="hero-title"
+              className="font-serif font-bold tracking-[-0.04em] leading-[0.92] text-foreground"
+              style={{ fontSize: "clamp(2.8rem, 1.5rem + 4.3vw, 6.25rem)" }}
+            >
+              FRESNEL
+              <span className="block font-normal italic text-foreground/75 tracking-[-0.02em] text-[0.5em] leading-[1.15] mt-2">
+                Light, Stillness &amp; Archival Form.
+              </span>
+            </h1>
+          </div>
+
+          <p className="text-base sm:text-lg text-muted-foreground max-w-[54ch] leading-relaxed">
+            Documenting the quiet intentionality of existence across atmospheric
+            landscapes, monochrome twilight studies, and lived human geometry.
+          </p>
+
+          {/* Actions */}
+          <div className="flex flex-wrap items-center gap-4 pt-1">
+            <button
+              type="button"
+              onClick={() => scrollToSection("#work")}
+              className="inline-flex items-center gap-2.5 bg-foreground text-background font-mono text-[10px] tracking-[0.3em] uppercase font-bold px-7 py-3.5 rounded-full hover:opacity-90 active:scale-[0.98] transition-all"
+            >
+              Explore Archive
+              <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+
+            <Link
+              href="/gallery"
+              className="inline-flex items-center gap-2 border border-border bg-card/80 text-foreground font-mono text-[10px] tracking-[0.3em] uppercase font-semibold px-6 py-3.5 rounded-full hover:border-foreground/50 transition-colors"
+            >
+              Collection ({photos.length})
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.28em] uppercase font-semibold text-foreground/80 hover:text-foreground border-b border-foreground/25 hover:border-foreground pb-1 transition-colors"
+            >
+              Book Commission
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          {/* Optical / Geo metadata strip */}
+          <dl className="grid grid-cols-3 gap-4 pt-6 border-t border-border/70 max-w-xl">
+            <div>
+              <dt className="font-mono text-[9px] tracking-[0.3em] uppercase text-muted-foreground">
+                Coordinates
+              </dt>
+              <dd className="font-mono text-xs text-foreground mt-1">
+                12.97° N · 77.59° E
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[9px] tracking-[0.3em] uppercase text-muted-foreground">
+                Optics
+              </dt>
+              <dd className="font-mono text-xs text-foreground mt-1">
+                23 / 35 / 50 mm
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[9px] tracking-[0.3em] uppercase text-muted-foreground">
+                Medium
+              </dt>
+              <dd className="font-mono text-xs text-foreground mt-1">
+                Still + Motion
+              </dd>
+            </div>
+          </dl>
+        </motion.div>
+
+        {/* Right: Interactive Featured Plate Showcase */}
+        <motion.div
+          initial={shouldReduce ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.85, delay: 0.1, ease: EASE }}
+          className="lg:col-span-6 flex flex-col gap-3"
+        >
+          <div className="bg-card border border-border p-3 sm:p-4 shadow-md">
+            {/* Plate top meta bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-border/70">
+              <div className="flex items-center gap-2.5">
+                <span className="font-mono text-[10px] tracking-[0.25em] uppercase px-2 py-0.5 bg-foreground text-background font-semibold">
+                  {activePlate.plateCode}
+                </span>
+                <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-muted-foreground">
+                  {activePlate.series}
+                </span>
+              </div>
+              <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-foreground/75 flex items-center gap-1.5">
+                <Camera className="w-3 h-3 text-primary" aria-hidden="true" />
+                {activePlate.exif.focalLength} · {activePlate.exif.aperture} · ISO{" "}
+                {activePlate.exif.iso}
+              </span>
+            </div>
+
+            {/* Active Plate Canvas */}
+            <div className="relative h-[38dvh] sm:h-[45dvh] lg:h-[52dvh] w-full overflow-hidden bg-muted">
+              <Image
+                key={activePlate.id}
+                src={activePlate.src}
+                alt={activePlate.description}
+                fill
+                preload
+                fetchPriority="high"
+                quality={90}
+                placeholder={activePlate.blurDataURL ? "blur" : "empty"}
+                blurDataURL={activePlate.blurDataURL || undefined}
+                sizes="(max-width: 1024px) 100vw, 48vw"
+                className="object-cover transition-opacity duration-500"
+              />
+              <div
+                className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent pointer-events-none"
+                aria-hidden="true"
+              />
+
+              <div className="absolute bottom-0 inset-x-0 p-4 sm:p-6 flex items-end justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/75 mb-1">
+                    {activePlate.category} · {activePlate.location}
+                  </p>
+                  <p className="font-serif text-2xl sm:text-3xl tracking-tight text-white truncate">
+                    {activePlate.title}
+                  </p>
+                </div>
+
+                <Link
+                  href={`/gallery/${activePlate.slug}`}
+                  className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-black font-mono text-[10px] tracking-[0.2em] uppercase font-bold hover:bg-white/90 transition-colors"
+                >
+                  Open Plate
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+
+            {/* 4-Plate Filmstrip Selector */}
+            <div
+              role="group"
+              aria-label="Select featured hero plate"
+              className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3"
+            >
+              {HERO_PLATES.map((plate, i) => {
+                const isSelected = i === activeIdx
+                return (
+                  <button
+                    key={plate.id}
+                    type="button"
+                    onClick={() => setActiveIdx(i)}
+                    aria-pressed={isSelected}
+                    className={[
+                      "group flex items-center gap-2 p-2 border text-left transition-all",
+                      isSelected
+                        ? "border-primary bg-accent"
+                        : "border-border bg-background/60 hover:border-foreground/40",
+                    ].join(" ")}
+                  >
+                    <div className="relative w-9 h-9 shrink-0 overflow-hidden bg-muted">
+                      <Image
+                        src={plate.src}
+                        alt=""
+                        fill
+                        sizes="44px"
+                        placeholder={plate.blurDataURL ? "blur" : "empty"}
+                        blurDataURL={plate.blurDataURL || undefined}
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <span
+                        className={[
+                          "block font-mono text-[9px] tracking-[0.18em] uppercase",
+                          isSelected ? "text-primary font-bold" : "text-muted-foreground",
+                        ].join(" ")}
+                      >
+                        {plate.plateCode}
+                      </span>
+                      <span className="block text-[11px] leading-tight font-medium text-foreground line-clamp-2">
+                        {plate.title}
+                      </span>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Bottom full-width cue bar */}
+      <div className="relative z-10 w-full flex items-center justify-between pt-4 border-t border-border/70">
+        <button
+          type="button"
+          onClick={() => scrollToSection("#work")}
+          className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.35em] uppercase text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <span>Scroll to Selected Work</span>
+          <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+
+        <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-muted-foreground">
+          {String(photos.length).padStart(2, "0")} Plates · Digital &amp; Print
+        </span>
+      </div>
+    </section>
+  )
+}
 
 function AboutSection() {
-  const sectionRef = useRef<HTMLElement>(null);
+  const [activeTab, setActiveTab] = useState<"principles" | "craft">("principles")
+  const sectionRef = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start end", "end start"],
-  });
-  const bgY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
-  const quoteX = useTransform(scrollYProgress, [0, 1], ["2%", "-2%"]);
+  })
+  const bgY = useTransform(scrollYProgress, [0, 1], ["-4%", "4%"])
 
   return (
     <section
       id="about"
       ref={sectionRef}
-      className="relative bg-background overflow-hidden"
+      tabIndex={-1}
+      className="relative z-10 w-full bg-background border-t border-border overflow-hidden py-24 sm:py-32 px-5 sm:px-8 md:px-12 lg:px-16 xl:px-20"
       aria-labelledby="about-heading"
     >
-      {/* ── Diagonal cut top edge ─────────────────────────────────── */}
-      <div
-        className="absolute top-0 inset-x-0 h-16 sm:h-24 bg-background z-10 origin-top-left"
-        style={{ clipPath: "polygon(0 0, 100% 0, 100% 0, 0 100%)" }}
-        aria-hidden="true"
-      />
-
-      {/* ── Background large numeral ──────────────────────────────── */}
+      {/* Subtle ghost numeral */}
       <motion.div
         style={{ y: bgY }}
-        className="absolute -top-8 -right-8 md:top-0 md:right-0 pointer-events-none z-0 select-none"
+        className="absolute -top-6 right-4 md:right-12 pointer-events-none z-0 select-none"
         aria-hidden="true"
       >
         <span
-          className="font-serif font-bold text-foreground/[0.025] leading-none"
-          style={{ fontSize: "clamp(14rem, 35vw, 42rem)" }}
+          className="font-serif font-bold text-about-ghost leading-none"
+          style={{ fontSize: "clamp(10rem, 26vw, 28rem)" }}
         >
           01
         </span>
       </motion.div>
 
-      <div className="relative z-10 px-6 sm:px-10 md:px-16 lg:px-24 pt-24 sm:pt-32 md:pt-40 pb-0">
-        {/* ── Header row ────────────────────────────────────────── */}
-        <div className="max-w-[1400px] mx-auto">
-          <motion.span
-            initial={{ opacity: 0, x: -16 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: EASE }}
-            className="inline-flex items-center gap-3 text-[9px] sm:text-[10px] tracking-[0.5em] uppercase text-muted-foreground mb-8 sm:mb-10"
-          >
-            <span
-              className="w-6 h-px bg-muted-foreground/40"
-              aria-hidden="true"
-            />
-            The Philosophy
-          </motion.span>
-
-          <Reveal direction="up" duration={1} viewportMargin="-20px">
-            <p className="text-[9px] tracking-[0.5em] uppercase text-muted-foreground mb-4">
-              About
-            </p>
-          </Reveal>
-          <Reveal direction="up" duration={1.3} viewportMargin="-20px">
+      <div className="relative z-10 w-full">
+        {/* Full-width split header */}
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-10 border-b border-border">
+          <div className="lg:col-span-8 space-y-4">
+            <span className="inline-flex items-center gap-3 font-mono text-[10px] tracking-[0.4em] uppercase text-muted-foreground">
+              <span className="w-6 h-px bg-primary" aria-hidden="true" />
+              01 // The Studio &amp; Philosophy
+            </span>
             <h2
               id="about-heading"
-              className="font-serif font-bold leading-[0.9] sm:leading-[0.82] tracking-tighter text-foreground mb-10 md:mb-16"
-              style={{ fontSize: "clamp(2.5rem, 9.5vw, 12rem)" }}
+              className="font-serif font-bold tracking-tighter leading-[0.92] text-foreground"
+              style={{ fontSize: "clamp(2.25rem, 1.25rem + 3.5vw, 5.25rem)" }}
             >
-              The Fresnel Art of
-              <br />
-              <em className="italic font-extrabold">Intentional</em>
-              <br />
-              <span className="italic opacity-40 font-bold">Stillness.</span>
+              Crafted in Stillness,{" "}
+              <em className="italic font-normal text-foreground/75">
+                Printed to Endure.
+              </em>
             </h2>
-          </Reveal>
+          </div>
 
-          {/* ── Stats strip ───────────────────────────────────────── */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 1, delay: 0.15, ease: EASE }}
-            className="max-w-[1400px] mx-auto mt-16 sm:mt-20 md:mt-24 border-t border-b border-foreground/8 py-6 sm:py-8"
-          >
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-10 gap-x-6 sm:gap-0">
-              {STATS.map((s, i) => (
-                <div
-                  key={s.label}
-                  className={[
-                    "flex flex-col gap-1 px-2 sm:px-8",
-                    i % 2 !== 0
-                      ? "border-l border-foreground/8 sm:border-none"
-                      : "",
-                    i > 0 ? "sm:border-l sm:border-foreground/8" : "",
-                  ].join(" ")}
-                >
-                  <span className="font-serif text-3xl sm:text-4xl md:text-5xl tracking-tighter text-foreground leading-none">
-                    {s.value}
-                  </span>
-                  <span className="font-mono text-[8px] sm:text-[9px] tracking-[0.4em] uppercase text-muted-foreground">
-                    {s.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* ── Body copy + pull-quote ────────────────────────────── */}
-          <div className="max-w-[1400px] mx-auto mt-16 sm:mt-20 md:mt-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
-            {/* Left: pull-quote block */}
-            <motion.div
-              style={{ x: quoteX }}
-              className="lg:col-span-5 relative"
+          <div className="lg:col-span-4 flex flex-col lg:items-end justify-end gap-3">
+            <p className="font-mono text-[10px] tracking-[0.28em] uppercase text-muted-foreground">
+              Studio Base · {STUDIO_INFO.location}
+            </p>
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-border bg-card font-mono text-[10px] tracking-[0.28em] uppercase font-semibold text-foreground hover:bg-foreground hover:text-background transition-colors w-fit"
             >
-              <motion.div
-                initial={{ scaleY: 0, opacity: 0 }}
-                whileInView={{ scaleY: 1, opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 1.1, ease: EASE }}
-                className="absolute -left-6 sm:-left-10 md:-left-16 lg:-left-0 top-0 bottom-0 w-px bg-foreground/10 origin-top"
-                aria-hidden="true"
-              />
-              <div className="pl-6 sm:pl-0 lg:pl-8">
-                <span className="font-mono text-[8px] tracking-[0.4em] uppercase text-muted-foreground/60 block mb-5">
-                  Artist Statement
+              Inquire &amp; Commissions
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Full-Desktop 12-Column Studio Bento Grid */}
+        <div className="mt-10 lg:mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          {/* Left Column: Portrait + Artist Statement */}
+          <div className="lg:col-span-5 flex flex-col gap-6">
+            <figure className="bg-card border border-border p-3 sm:p-4 flex-1 flex flex-col">
+              <div className="relative flex-1 min-h-[340px] sm:min-h-[420px] w-full overflow-hidden bg-muted">
+                <Image
+                  src="/portrait-about.png"
+                  alt="Bhaskar behind a rangefinder camera in natural window light at the Fresnel studio"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                  placeholder={PORTRAIT_BLUR_DATA_URL ? "blur" : "empty"}
+                  blurDataURL={PORTRAIT_BLUR_DATA_URL || undefined}
+                  className="object-cover"
+                />
+                <span className="absolute top-3 left-3 px-2.5 py-1 bg-black/70 text-white backdrop-blur-sm font-mono text-[9px] tracking-[0.25em] uppercase">
+                  STUDIO // BLR
                 </span>
-                <blockquote className="font-serif text-2xl sm:text-3xl md:text-4xl lg:text-[2.6rem] leading-[1.15] tracking-tight text-foreground/90 italic">
-                  “Photography is not about seeing what is there, but
-                  acknowledging the soul of the ordinary.”
-                </blockquote>
-                <div className="mt-8 flex items-center gap-4">
-                  <div
-                    className="w-8 h-px bg-foreground/20"
-                    aria-hidden="true"
-                  />
-                  <span className="font-mono text-[9px] tracking-[0.35em] uppercase text-muted-foreground">
-                    Fresnel — 2026
-                  </span>
-                </div>
               </div>
-            </motion.div>
+              <figcaption className="pt-3 mt-3 border-t border-border/70 flex items-center justify-between gap-4">
+                <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-muted-foreground">
+                  Bhaskar — Photographer
+                </span>
+                <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-foreground/80">
+                  12.97° N
+                </span>
+              </figcaption>
+            </figure>
 
-            {/* Right: narrative paragraphs */}
-            <div className="lg:col-span-7 flex flex-col justify-between gap-10">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 1, delay: 0.1, ease: EASE }}
-                className="space-y-6 text-base sm:text-lg text-muted-foreground leading-[1.85]"
-              >
-                <p>
-                  Based in Bengaluru, India, Fresnel specialises in capturing
-                  the quiet details that define our existence. Work spans the
-                  intersection of minimalist aesthetics and intentional
-                  storytelling — across still imagery and motion media.
-                </p>
-                <p>
-                  Whether editorial portraiture or contemporary landscape, the
-                  aim is to preserve authenticity. Each frame is a curated story
-                  — a reminder to pause, and to truly observe the world around
-                  us.
-                </p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8, delay: 0.25 }}
-              >
-                <Link
-                  href="/gallery"
-                  className="group inline-flex items-center gap-3 text-[10px] sm:text-[11px] tracking-[0.4em] uppercase
-                                           font-bold text-foreground border-b border-foreground/20 pb-1.5
-                                           hover:border-foreground transition-all duration-200
-                                           focus-visible:outline-none"
-                >
-                  Explore the archives
-                  <ArrowRight
-                    className="w-3.5 h-3.5 group-hover:translate-x-1.5 transition-transform duration-200"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </motion.div>
+            <div className="bg-secondary/60 border border-border p-6 sm:p-8">
+              <blockquote className="border-l-2 border-primary pl-5 font-serif text-xl sm:text-2xl leading-[1.3] tracking-tight text-foreground italic">
+                “Photography is not about seeing what is there, but acknowledging
+                the soul of the ordinary.”
+              </blockquote>
+              <p className="mt-4 pl-5 font-mono text-[10px] tracking-[0.3em] uppercase text-muted-foreground">
+                Artist Statement — Fresnel 2026
+              </p>
             </div>
           </div>
 
-          {/* ── Pillars row ───────────────────────────────────────── */}
-          <div className="max-w-[1400px] mx-auto mt-20 sm:mt-24 md:mt-32 pb-24 sm:pb-32 md:pb-40">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, ease: EASE }}
-              className="flex items-center gap-4 mb-10 sm:mb-14"
-            >
-              <span className="font-mono text-[9px] tracking-[0.5em] uppercase text-muted-foreground/60">
-                Working Principles
-              </span>
-              <div className="flex-1 h-px bg-foreground/8" aria-hidden="true" />
-            </motion.div>
+          {/* Right Column: Narrative + Metrics + Interactive Principles/Craft */}
+          <div className="lg:col-span-7 flex flex-col gap-6">
+            {/* Bio Narrative Card */}
+            <div className="bg-card border border-border p-6 sm:p-10 space-y-6">
+              <div className="flex items-center justify-between gap-4 border-b border-border/70 pb-4">
+                <span className="font-mono text-[10px] tracking-[0.35em] uppercase text-primary font-semibold">
+                  Practice &amp; Approach
+                </span>
+                <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-muted-foreground">
+                  Still + Motion
+                </span>
+              </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-0">
-              {PILLARS.map((p, i) => (
-                <motion.div
-                  key={p.index}
-                  initial={{ opacity: 0, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-40px" }}
-                  transition={{ duration: 0.9, delay: i * 0.08, ease: EASE }}
-                  className={[
-                    "group relative px-4 py-8 sm:py-10",
-                    "sm:px-8 lg:px-10",
-                    "border-foreground/8",
-                    i % 2 !== 0 ? "border-l" : "border-l-0",
-                    i >= 2 ? "border-t" : "border-t-0",
-                    "lg:border-t-0",
-                    i > 0 ? "lg:border-l" : "lg:border-l-0",
-                  ].join(" ")}
+              <div className="space-y-4 text-base sm:text-lg text-muted-foreground leading-[1.8] max-w-[65ch]">
+                <p className="text-foreground text-lg sm:text-xl leading-[1.7]">
+                  Based in Bengaluru, Fresnel specialises in quiet visual
+                  storytelling—working across atmospheric landscapes, intimate
+                  editorial portraiture, and geometric street studies.
+                </p>
+                <p>
+                  Rejecting over-processed spectacle, each sequence leans on
+                  patient natural light, calibrated negative space, and enduring
+                  tonal balance. Works are archived both digitally and as small
+                  signed editions on museum-grade cotton rag and baryta papers.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-6 pt-2">
+                <Link
+                  href="/gallery"
+                  className="group inline-flex items-center gap-2.5 font-mono text-[10px] tracking-[0.3em] uppercase font-bold text-foreground border-b border-foreground/30 pb-1 hover:border-foreground transition-colors"
                 >
-                  {/* Index */}
-                  <span className="font-mono text-[8px] tracking-[0.4em] uppercase text-foreground/22 block mb-4">
-                    {p.index}
-                  </span>
-
-                  {/* Animated accent line */}
-                  <div
-                    className="w-6 h-px bg-foreground/20 mb-5 transition-all duration-500 group-hover:w-12 group-hover:bg-foreground/60"
+                  Browse Full Archive
+                  <ArrowRight
+                    className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"
                     aria-hidden="true"
                   />
+                </Link>
+                <Link
+                  href="/contact?subject=print"
+                  className="font-mono text-[10px] tracking-[0.28em] uppercase text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Request Print Catalogue
+                </Link>
+              </div>
+            </div>
 
-                  <h3 className="font-serif text-xl sm:text-2xl tracking-tight text-foreground mb-3">
-                    {p.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {p.desc}
-                  </p>
-                </motion.div>
+            {/* 4-Column Metric Tiles */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {STATS.map((s) => (
+                <div
+                  key={s.label}
+                  className="bg-card border border-border p-5 flex flex-col justify-between gap-3"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
+                  <div>
+                    <span className="font-serif text-3xl sm:text-4xl font-bold tracking-tighter text-about-stat block leading-none">
+                      {s.value}
+                    </span>
+                    <span className="font-mono text-[9px] tracking-[0.25em] uppercase text-about-meta block mt-2">
+                      {s.label}
+                    </span>
+                  </div>
+                </div>
               ))}
+            </div>
+
+            {/* Interactive Tabbed Principles & Optical Craft Panel */}
+            <div className="bg-card border border-border p-6 sm:p-8 flex-1 flex flex-col">
+              <div
+                role="tablist"
+                aria-label="Studio principles and equipment"
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                    e.preventDefault()
+                    const next = activeTab === "principles" ? "craft" : "principles"
+                    setActiveTab(next)
+                    document.getElementById(`tab-${next}`)?.focus()
+                  }
+                }}
+                className="flex items-center gap-6 border-b border-border pb-3 mb-6 overflow-x-auto scrollbar-hide"
+              >
+                {[
+                  { id: "principles" as const, label: "Working Principles" },
+                  { id: "craft" as const, label: "Optics & Print Craft" },
+                ].map((tab) => {
+                  const selected = activeTab === tab.id
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      id={`tab-${tab.id}`}
+                      aria-selected={selected}
+                      tabIndex={selected ? 0 : -1}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={[
+                        "relative pb-2 font-mono text-[10px] tracking-[0.3em] uppercase whitespace-nowrap transition-colors font-semibold",
+                        selected
+                          ? "text-foreground"
+                          : "text-muted-foreground hover:text-foreground",
+                      ].join(" ")}
+                    >
+                      {tab.label}
+                      {selected && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 -bottom-[13px] border-b-2 border-primary"
+                        />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div
+                role="tabpanel"
+                aria-labelledby="tab-principles"
+                hidden={activeTab !== "principles"}
+                className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1"
+              >
+                {PILLARS.map((p) => (
+                  <div
+                    key={p.index}
+                    className="p-5 border border-border/80 bg-background/50 hover:border-primary/50 transition-colors flex flex-col gap-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-primary font-semibold">
+                        {p.index} · {p.tag}
+                      </span>
+                    </div>
+                    <h3 className="font-serif text-xl tracking-tight text-foreground">
+                      {p.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {p.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div
+                role="tabpanel"
+                aria-labelledby="tab-craft"
+                hidden={activeTab !== "craft"}
+                className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1"
+              >
+                {CRAFT_SPECS.map((item) => (
+                  <div
+                    key={item.index}
+                    className="p-5 border border-border/80 bg-background/50 hover:border-primary/50 transition-colors flex flex-col gap-2"
+                  >
+                    <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-primary font-semibold">
+                      {item.index} · {item.label}
+                    </span>
+                    <h3 className="font-serif text-xl tracking-tight text-foreground">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
-  );
+  )
 }
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// CONTACT / FOOTER SECTION
-// ═══════════════════════════════════════════════════════════════════════════════
 
 const SOCIAL_LINKS = [
   {
-    href: "https://www.instagram.com/fresnelphotography/",
+    href: STUDIO_INFO.instagram,
     label: "Instagram",
+    external: true,
     Icon: Instagram,
   },
-  { href: "https://bhaskar.xyz", label: "Portfolio", Icon: ExternalLink },
-  { href: "mailto:photography.fresnel@gmail.com", label: "Email", Icon: Mail },
-];
-
-type FormState = "idle" | "sending" | "sent" | "error";
+  {
+    href: STUDIO_INFO.portfolio,
+    label: "Portfolio",
+    external: true,
+    Icon: ExternalLink,
+  },
+  {
+    href: `mailto:${STUDIO_INFO.email}`,
+    label: "Email",
+    external: false,
+    Icon: Mail,
+  },
+]
 
 function ContactSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const emailRef = useRef<HTMLAnchorElement>(null);
-  const [hoveringEmail, setHoveringEmail] = useState(false);
-  const [formState, setFormState] = useState<FormState>("idle");
-  const [fields, setFields] = useState({ name: "", email: "", message: "" });
+  const sectionRef = useRef<HTMLElement>(null)
+  const [hoveringEmail, setHoveringEmail] = useState(false)
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start end", "end start"],
-  });
-  const bgY = useTransform(scrollYProgress, [0, 1], ["-4%", "4%"]);
-
-  // Simulated form submit — replace with real handler
-  const handleSubmit = async () => {
-    if (!fields.name || !fields.email || !fields.message) return;
-    setFormState("sending");
-    await new Promise((r) => setTimeout(r, 1200));
-    setFormState("sent");
-  };
-
-  const inputBase =
-    "w-full bg-transparent border-b border-contact-rule py-4 text-base text-contact-text placeholder:text-contact-meta/60 " +
-    "focus:outline-none focus:border-contact-text transition-colors duration-300 resize-none font-sans";
+  })
+  const bgY = useTransform(scrollYProgress, [0, 1], ["-4%", "4%"])
 
   return (
     <footer
       id="contact"
       ref={sectionRef}
-      className="relative bg-foreground text-background overflow-hidden"
+      tabIndex={-1}
+      className="relative z-10 w-full bg-contact-bg text-contact-text border-t border-border overflow-hidden"
       aria-labelledby="contact-heading"
     >
-      {/* Grain */}
-      <div
-        className="absolute inset-0 z-[1] pointer-events-none"
-        style={{
-          opacity: 0.04,
-          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
-          backgroundRepeat: "repeat",
-          backgroundSize: "128px 128px",
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Background large numeral */}
       <motion.div
         style={{ y: bgY }}
         className="absolute -bottom-16 -left-8 pointer-events-none z-0 select-none"
         aria-hidden="true"
       >
         <span
-          className="font-serif font-bold text-white/[0.03] leading-none"
-          style={{ fontSize: "clamp(14rem, 35vw, 40rem)" }}
+          className="font-serif font-bold text-contact-ghost leading-none"
+          style={{ fontSize: "clamp(12rem, 32vw, 36rem)" }}
         >
           02
         </span>
       </motion.div>
 
-      <div className="relative z-10 px-6 sm:px-10 md:px-16 lg:px-24 pt-24 sm:pt-32 md:pt-40">
-        {/* ── Section label ──────────────────────────────────────── */}
-        <motion.span
-          initial={{ opacity: 0, x: -16 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: EASE }}
-          className="inline-flex items-center gap-3 text-[10px] sm:text-xs tracking-[0.4em] uppercase text-contact-meta mb-10 sm:mb-14 font-sans font-medium"
-        >
+      <div className="relative z-10 w-full px-5 sm:px-8 md:px-12 lg:px-16 xl:px-20 pt-24 sm:pt-32">
+        <span className="inline-flex items-center gap-3 font-mono text-[10px] sm:text-xs tracking-[0.4em] uppercase text-contact-meta mb-10 sm:mb-12">
           <span className="w-6 h-px bg-contact-rule" aria-hidden="true" />
           Get in Touch
-        </motion.span>
+        </span>
 
-        {/* ── Mega email headline ───────────────────────────────── */}
-        <div className="overflow-hidden mb-16 sm:mb-20 md:mb-24 max-w-[1400px] mx-auto">
-          <motion.a
-            ref={emailRef}
-            href="mailto:photography.fresnel@gmail.com"
+        {/* Mega email headline */}
+        <div className="overflow-hidden mb-16 sm:mb-20">
+          <a
+            href={`mailto:${STUDIO_INFO.email}`}
             id="contact-heading"
-            initial={{ y: "110%" }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1.1, ease: EASE }}
             onMouseEnter={() => setHoveringEmail(true)}
             onMouseLeave={() => setHoveringEmail(false)}
-            className="block font-serif tracking-tighter leading-[0.9] sm:leading-[0.85] text-contact-text/[0.95]
-                                   break-all sm:break-normal focus-visible:outline-none focus-visible:underline"
-            style={{ fontSize: "clamp(1.75rem, 5.5vw, 7rem)" }}
-            aria-label="Send email to photography.fresnel@gmail.com"
+            className="block font-serif tracking-tighter leading-[0.95] text-contact-text break-words hover:underline"
+            style={{ fontSize: "clamp(1.5rem, 4.6vw, 5.5rem)" }}
+            aria-label={`Send email to ${STUDIO_INFO.email}`}
           >
-            <motion.span
-              animate={{ x: hoveringEmail ? "1.5%" : "0%" }}
-              transition={{ duration: 0.5, ease: EASE }}
-              className="inline-flex items-end gap-4 sm:gap-6"
-            >
-              photography.fresnel@gmail.com
-              <motion.span
-                animate={{
-                  opacity: hoveringEmail ? 1 : 0,
-                  x: hoveringEmail ? 0 : -12,
+            <span className="inline-flex items-end gap-3 sm:gap-5">
+              <span>{STUDIO_INFO.email}</span>
+              <ArrowUpRight
+                className={[
+                  "mb-1 shrink-0 transition-all duration-300",
+                  hoveringEmail ? "opacity-100 translate-x-0" : "opacity-60 -translate-x-1",
+                ].join(" ")}
+                style={{
+                  width: "clamp(1.2rem, 2.8vw, 3rem)",
+                  height: "clamp(1.2rem, 2.8vw, 3rem)",
                 }}
-                transition={{ duration: 0.35, ease: EASE }}
                 aria-hidden="true"
-              >
-                <ArrowUpRight
-                  className="mb-2"
-                  style={{
-                    width: "clamp(1.2rem, 3vw, 3.5rem)",
-                    height: "clamp(1.2rem, 3vw, 3.5rem)",
-                  }}
-                />
-              </motion.span>
-            </motion.span>
-          </motion.a>
+              />
+            </span>
+          </a>
 
-          {/* Rule below email */}
-          <motion.div
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1.3, delay: 0.2, ease: EASE }}
-            className="h-px bg-contact-rule mt-6 sm:mt-8 origin-left"
-          />
+          <div className="h-px bg-contact-rule mt-6 sm:mt-8" aria-hidden="true" />
         </div>
 
-        {/* ── Two-column body ───────────────────────────────────── */}
-        <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24">
-          {/* Left: studio info + socials */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.9, ease: EASE }}
-            className="lg:col-span-5 flex flex-col gap-12"
-          >
-            {/* Studio blurb */}
-            <div className="space-y-5">
-              <p className="font-sans text-[10px] sm:text-xs tracking-[0.3em] uppercase text-contact-meta font-bold mb-1">
+        {/* Two-column full-width body */}
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-20">
+          <div className="lg:col-span-5 flex flex-col gap-10">
+            <div className="space-y-4">
+              <p className="font-mono text-[10px] sm:text-xs tracking-[0.3em] uppercase text-contact-meta font-semibold">
                 Studio
               </p>
-              <p className="text-contact-text text-base sm:text-lg leading-[1.8] font-sans">
-                When not behind the camera, you'll find me wandering the streets
-                of Bengaluru, chasing golden hour, or sitting quietly with a
-                coffee, planning the next adventure.
+              <p className="text-contact-text text-base sm:text-lg leading-[1.8] max-w-[52ch]">
+                When not behind the camera, you&apos;ll find me wandering the
+                streets of Bengaluru, chasing golden hour, or planning the next
+                visual series over coffee.
               </p>
             </div>
 
-            {/* Location pill */}
             <div className="inline-flex items-center gap-2.5 border border-contact-pill rounded-full px-4 py-2 w-fit">
-              <MapPin
-                className="w-3.5 h-3.5 text-contact-meta"
-                aria-hidden="true"
-              />
-              <span className="font-sans text-[9px] sm:text-[10px] tracking-[0.25em] uppercase text-contact-meta font-medium">
+              <MapPin className="w-3.5 h-3.5 text-contact-meta" aria-hidden="true" />
+              <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-contact-meta">
                 Bengaluru, India — 12.97° N
               </span>
             </div>
 
-            {/* Social links */}
-            <div
-              className="flex gap-3"
-              role="list"
-              aria-label="Social media links"
-            >
-              {SOCIAL_LINKS.map(({ href, label, Icon }, i) => (
-                <motion.a
-                  key={label}
-                  role="listitem"
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: i * 0.08, ease: EASE }}
-                  whileHover={{ y: -3, transition: { duration: 0.25 } }}
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-contact-pill
-                                               flex items-center justify-center text-contact-meta
-                                               hover:text-contact-text hover:border-contact-meta transition-colors duration-200
-                                               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-contact-meta"
-                >
-                  <Icon className="w-4 h-4" aria-hidden="true" />
-                </motion.a>
+            <ul className="flex gap-3" aria-label="Social media links">
+              {SOCIAL_LINKS.map(({ href, label, external, Icon }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
+                    aria-label={label}
+                    className="w-11 h-11 rounded-full border border-contact-pill flex items-center justify-center text-contact-meta hover:text-contact-text hover:border-contact-meta transition-colors duration-200"
+                  >
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </a>
+                </li>
               ))}
-            </div>
+            </ul>
 
-            {/* HUD-style meta */}
-            <div className="grid grid-cols-2 gap-x-10 gap-y-8 border-t border-contact-rule pt-10 mb-6 lg:mb-0">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-8 gap-y-6 border-t border-contact-rule pt-8">
               {[
-                { label: "Response", value: "24–48 hrs" },
+                { label: "Response", value: STUDIO_INFO.responseSla },
                 { label: "Format", value: "Still + Motion" },
                 { label: "Base", value: "Bengaluru, IN" },
                 { label: "Series", value: "Vol. 01 Active" },
               ].map(({ label, value }) => (
-                <div key={label} className="flex flex-col gap-1.5">
-                  <span className="font-sans text-[10px] tracking-[0.2em] uppercase text-contact-meta/60 font-bold">
+                <div key={label} className="flex flex-col gap-1">
+                  <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-contact-meta">
                     {label}
                   </span>
-                  <span className="font-sans text-sm tracking-[0.1em] text-contact-text font-medium">
+                  <span className="text-sm tracking-wide text-contact-text font-medium">
                     {value}
                   </span>
                 </div>
               ))}
             </div>
-          </motion.div>
+          </div>
 
-          {/* Right: contact form */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
-            className="lg:col-span-7"
-          >
-            <p className="font-sans text-[10px] sm:text-xs tracking-[0.3em] uppercase text-contact-meta font-bold mb-10">
-              Send a Message
-            </p>
-
-            {formState === "sent" ? (
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, ease: EASE }}
-                className="py-16 flex flex-col items-start gap-4"
+          <div className="lg:col-span-7">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
+              <p className="font-mono text-[10px] sm:text-xs tracking-[0.3em] uppercase text-contact-meta font-semibold">
+                Quick Message
+              </p>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.22em] uppercase text-contact-text border-b border-contact-pill pb-0.5 hover:border-contact-text transition-colors w-fit"
               >
-                <span className="font-serif italic text-4xl sm:text-5xl text-contact-text">
-                  Thank you.
-                </span>
-                <p className="text-contact-meta text-sm leading-relaxed max-w-xs">
-                  Message received. I'll be in touch within 24–48 hours.
-                </p>
-                <button
-                  onClick={() => {
-                    setFormState("idle");
-                    setFields({ name: "", email: "", message: "" });
-                  }}
-                  className="mt-4 font-mono text-[9px] tracking-[0.4em] uppercase text-contact-meta
-                                               hover:text-contact-text border-b border-contact-pill hover:border-contact-meta pb-1
-                                               transition-all duration-200 focus-visible:outline-none"
-                >
-                  Send another
-                </button>
-              </motion.div>
-            ) : (
-              <div className="flex flex-col gap-8">
-                {/* Name */}
-                <div className="relative">
-                  <label
-                    htmlFor="contact-name"
-                    className="font-sans text-[10px] sm:text-xs tracking-[0.2em] uppercase text-contact-meta font-bold block mb-3"
-                  >
-                    Name
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    placeholder="Your name"
-                    value={fields.name}
-                    onChange={(e) =>
-                      setFields((f) => ({ ...f, name: e.target.value }))
-                    }
-                    className={inputBase}
-                    autoComplete="name"
-                  />
-                </div>
+                Open full booking &amp; print brief
+                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            </div>
 
-                {/* Email */}
-                <div className="relative">
-                  <label
-                    htmlFor="contact-email"
-                    className="font-sans text-[10px] sm:text-xs tracking-[0.2em] uppercase text-contact-meta font-bold block mb-3"
-                  >
-                    Email
-                  </label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    placeholder="your@email.com"
-                    value={fields.email}
-                    onChange={(e) =>
-                      setFields((f) => ({ ...f, email: e.target.value }))
-                    }
-                    className={inputBase}
-                    autoComplete="email"
-                  />
-                </div>
-
-                {/* Message */}
-                <div className="relative">
-                  <label
-                    htmlFor="contact-message"
-                    className="font-sans text-[10px] sm:text-xs tracking-[0.2em] uppercase text-contact-meta font-bold block mb-3"
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    rows={4}
-                    placeholder="Tell me about your project…"
-                    value={fields.message}
-                    onChange={(e) =>
-                      setFields((f) => ({ ...f, message: e.target.value }))
-                    }
-                    className={inputBase}
-                  />
-                </div>
-
-                {/* Submit */}
-                <motion.button
-                  whileHover={{ x: 4 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={handleSubmit}
-                  disabled={
-                    formState === "sending" ||
-                    !fields.name ||
-                    !fields.email ||
-                    !fields.message
-                  }
-                  className="w-full sm:w-auto justify-center sm:justify-start inline-flex items-center gap-3
-                                               font-mono text-[10px] tracking-[0.4em] uppercase
-                                               text-contact-bg bg-contact-text px-7 py-3.5 rounded-full
-                                               hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed
-                                               transition-all duration-200
-                                               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-contact-meta"
-                  aria-label={
-                    formState === "sending"
-                      ? "Sending message…"
-                      : "Send message"
-                  }
-                >
-                  {formState === "sending" ? (
-                    <>
-                      <motion.span
-                        animate={{ rotate: 360 }}
-                        transition={{
-                          duration: 1,
-                          repeat: Infinity,
-                          ease: "linear",
-                        }}
-                        className="w-3 h-3 border border-background/40 border-t-background rounded-full"
-                        aria-hidden="true"
-                      />
-                      Sending
-                    </>
-                  ) : (
-                    <>
-                      Send Message
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </>
-                  )}
-                </motion.button>
-              </div>
-            )}
-          </motion.div>
+            <ContactForm variant="compact" />
+          </div>
         </div>
 
-        {/* ── Footer strip ──────────────────────────────────────── */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1, delay: 0.3 }}
-          className="max-w-[1400px] mx-auto mt-20 sm:mt-24 md:mt-32 pt-8 border-t border-contact-rule
-                               flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-10 sm:pb-12 md:pb-14"
-        >
+        {/* Footer strip */}
+        <div className="mt-20 sm:mt-24 pt-8 border-t border-contact-rule flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-10 sm:pb-12">
           <span className="font-serif text-2xl sm:text-3xl tracking-tighter text-contact-text">
-            Fresnel
+            {STUDIO_INFO.shortName}
           </span>
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-10">
-            <span className="font-sans text-[9px] sm:text-[10px] tracking-[0.2em] uppercase text-contact-meta font-medium">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-10">
+            <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-contact-meta">
               VOL. 01 // BLR // MMXXVI
             </span>
-            <span className="font-sans text-[9px] sm:text-[10px] tracking-[0.15em] uppercase text-contact-meta font-medium">
-              © {new Date().getFullYear()} All Rights Reserved
+            <span className="font-mono text-[10px] tracking-[0.15em] uppercase text-contact-meta">
+              © 2026 {STUDIO_INFO.name}. All Rights Reserved
             </span>
           </div>
-        </motion.div>
+        </div>
       </div>
     </footer>
-  );
+  )
 }
-
-function scrollToSection(id: string) {
-  document
-    .querySelector(id)
-    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-// ─── Page ────────────────────────────────────────────────────────────────────
 
 export default function Home() {
-  const heroRef = useRef<HTMLElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-
-  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
-  const y = useTransform(scrollYProgress, [0, 1], [0, -60]);
-
   return (
-    <main className="min-h-screen">
-      {/* Skip link */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-background focus:text-foreground focus:rounded"
-      >
-        Skip to main content
-      </a>
-
+    <div className="min-h-svh w-full">
       <Navbar />
-
-      {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section
-        id="main-content"
-        ref={heroRef}
-        className="relative h-[100svh] min-h-[600px] flex items-center justify-center overflow-hidden bg-background"
-        aria-labelledby="hero-title"
-      >
-        {/* Camera flash on load */}
-        <motion.div
-          initial={{ opacity: 1 }}
-          animate={{ opacity: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="absolute inset-0 bg-foreground z-[60] pointer-events-none"
-          aria-hidden="true"
-        />
-
-        {/* Grain texture */}
-        <div
-          className="absolute inset-0 z-[1] opacity-[0.035] pointer-events-none"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-            backgroundRepeat: "repeat",
-            backgroundSize: "128px 128px",
-          }}
-          aria-hidden="true"
-        />
-
-        {/* ── Viewfinder brackets ─────────────────────────────────────────── */}
-        {/* Outer border */}
-        <div
-          className="absolute inset-4 sm:inset-8 md:inset-12 lg:inset-16 border-[0.5px] border-foreground/5 pointer-events-none z-20"
-          aria-hidden="true"
-        >
-          {/* Corner ticks — scale with viewport via responsive sizing */}
-          {[
-            "top-0 left-0 border-t border-l",
-            "top-0 right-0 border-t border-r",
-            "bottom-0 left-0 border-b border-l",
-            "bottom-0 right-0 border-b border-r",
-          ].map((cls) => (
-            <div
-              key={cls}
-              className={`absolute w-5 h-5 sm:w-7 sm:h-7 md:w-10 md:h-10 border-foreground/25 ${cls}`}
-            />
-          ))}
-
-          {/* Centre crosshair */}
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-            aria-hidden="true"
-          >
-            <div className="w-6 h-px bg-foreground/15" />
-            <div className="w-px h-6 bg-foreground/15 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-          </div>
-        </div>
-
-        {/* ── Archival metadata HUD ───────────────────────────────────────── */}
-        {/*
-          Responsive strategy:
-          - Mobile  : only the right-side fields (status + exposure) — they're compact
-          - sm+     : add left-side series / coordinates
-          - Use safe insets that don't overlap the viewfinder corners
-        */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.0, duration: 1.2 }}
-          className="absolute inset-0 z-30 pointer-events-none
-                     flex flex-col justify-between
-                     px-6 py-28
-                     sm:px-10 sm:py-28
-                     md:px-16 md:py-28
-                     lg:px-24 lg:py-24"
-          aria-hidden="true"
-        >
-          {/* Top row */}
-          <div className="flex justify-between items-start">
-            {/* Left — hidden on mobile */}
-            <div className="hidden sm:flex flex-col gap-1">
-              <p className="font-mono text-[8px] md:text-[9px] tracking-[0.35em] uppercase text-foreground/35">
-                Archival Series
-              </p>
-              <p className="font-mono text-[9px] md:text-[10px] tracking-[0.2em] uppercase text-foreground font-bold italic">
-                Vol. 01 / BLR
-              </p>
-            </div>
-
-            {/* Right — always visible */}
-            <div className="flex items-center gap-2 ml-auto">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_6px_oklch(var(--primary)/0.8)]" />
-              <p className="font-mono text-[8px] md:text-[9px] tracking-[0.3em] uppercase text-foreground/50">
-                Status: Active
-              </p>
-            </div>
-          </div>
-
-          {/* Bottom row */}
-          <div className="flex justify-between items-end">
-            {/* Left — hidden on mobile */}
-            <div className="hidden sm:flex flex-col gap-0.5">
-              <p className="font-mono text-[8px] md:text-[9px] tracking-[0.25em] uppercase text-foreground/30">
-                12.9716° N
-              </p>
-              <p className="font-mono text-[8px] md:text-[9px] tracking-[0.25em] uppercase text-foreground/30">
-                77.5946° E
-              </p>
-            </div>
-
-            {/* Right — always visible */}
-            <div className="text-right ml-auto flex flex-col gap-0.5">
-              <p className="font-mono text-[9px] md:text-[10px] tracking-[0.3em] uppercase text-foreground font-bold">
-                ISO 100
-              </p>
-              <p className="font-mono text-[8px] md:text-[9px] tracking-[0.25em] uppercase text-foreground/35">
-                f/2.8 · 1/250s
-              </p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* ── Main hero content ────────────────────────────────────────────── */}
-        <motion.div
-          style={{ opacity, scale, y }}
-          className="relative z-10 w-full max-w-7xl px-4 sm:px-6"
-        >
-          {/* Title — single fluid clamp, no md: override collision */}
-          <h1
-            id="hero-title"
-            className="font-serif font-bold uppercase leading-none tracking-[-0.05em] text-center text-foreground flex justify-center overflow-hidden"
-            style={{ fontSize: "clamp(3.5rem, 15vw, 20rem)" }}
-            aria-label="Fresnel Photography"
-          >
-            {["F", "R", "E", "S", "N", "E", "L"].map((char, i) => (
-              <motion.span
-                key={i}
-                initial={{ clipPath: "inset(0 0 100% 0)", opacity: 0 }}
-                animate={{ clipPath: "inset(0 0 0% 0)", opacity: 1 }}
-                transition={{
-                  duration: 1.4,
-                  ease: [0.16, 1, 0.3, 1],
-                  delay: 0.3 + i * 0.09,
-                }}
-                className="inline-block"
-              >
-                {char}
-              </motion.span>
-            ))}
-          </h1>
-
-          {/* Subtitle strip */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 1.3, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-10 sm:mt-14 md:mt-20
-                       flex flex-col sm:flex-row
-                       items-center justify-center
-                       gap-6 sm:gap-10 md:gap-16 lg:gap-28"
-          >
-            {/* Left label */}
-            <div className="flex flex-col items-center sm:items-start gap-3 order-2 sm:order-1">
-              <p className="text-[9px] sm:text-[10px] tracking-[0.5em] uppercase text-muted-foreground">
-                Archival Capture
-              </p>
-              <div className="w-12 h-px bg-foreground/20" />
-            </div>
-
-            {/* Centre tagline — full width on mobile, constrained on desktop */}
-            <p
-              className="font-serif italic text-base sm:text-lg md:text-xl
-                          max-w-[28ch] sm:max-w-xs md:max-w-sm
-                          leading-relaxed text-center text-foreground/75
-                          order-1 sm:order-2 px-2 sm:px-0"
-            >
-              Documenting the quiet intentionality of&nbsp;existence through an
-              archival&nbsp;lens.
-            </p>
-
-            {/* Right CTA */}
-            <div className="order-3 flex flex-col items-center sm:items-end gap-3">
-              <button
-                onClick={() => scrollToSection("#work")}
-                className="group flex items-center gap-3 text-[9px] sm:text-[10px] tracking-[0.4em] uppercase
-                           font-bold text-foreground border-b border-foreground/20 pb-1.5
-                           hover:border-foreground focus-visible:outline-none focus-visible:border-foreground
-                           transition-all duration-200"
-              >
-                Entrance
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1.5 transition-transform duration-200" />
-              </button>
-            </div>
-          </motion.div>
-        </motion.div>
-
-        {/* ── Scroll indicator ─────────────────────────────────────────────── */}
-        <motion.button
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2.2, duration: 1 }}
-          onClick={() => scrollToSection("#work")}
-          className="absolute bottom-8 sm:bottom-10 md:bottom-12 left-1/2 -translate-x-1/2 z-30
-                     flex flex-col items-center gap-3 group
-                     focus-visible:outline-none"
-          aria-label="Scroll to work"
-        >
-          <span
-            className="font-mono text-[8px] sm:text-[9px] tracking-[0.45em] uppercase
-                           text-muted-foreground group-hover:text-foreground transition-colors duration-300"
-          >
-            Observe
-          </span>
-          {/* Animated line */}
-          <div className="relative w-px h-10 sm:h-12 bg-foreground/10 overflow-hidden">
-            <motion.div
-              animate={{ y: ["-100%", "110%"] }}
-              transition={{ repeat: Infinity, duration: 1.8, ease: "linear" }}
-              className="absolute top-0 left-0 w-full h-1/2 bg-foreground/70"
-            />
-          </div>
-        </motion.button>
-      </section>
-
-      {/* ── Gallery ──────────────────────────────────────────────────────── */}
+      <HeroSection />
       <Gallery detailed limit={6} />
-
       <AboutSection />
       <ContactSection />
-    </main>
-  );
+    </div>
+  )
 }

@@ -1,94 +1,70 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ===================================
-   DESIGN TOKENS
+   DESIGN TOKENS — "PLATINOTYPE"
    =================================== */
 
-/*
-  Palette concept — "Platinotype"
-  ────────────────────────────────────────────────────────────────────
-  Named after platinum–palladium printing: the most archivally stable
-  photographic process, prized for its subtle tonal range and warm
-  ivory-to-rich-brown gradation.
-
-  Key departure from the previous "Daguerreotype" palette:
-  ─ Neutrals stay on the warm amber axis (hue 55–72) for continuity.
-  ─ Primary shifts dramatically to bottle green (hue 152–158).
-    Green on warm cream is near-complementary — inherently harmonious
-    and genuinely distinctive. It references the verdigris on old
-    copper lens barrels, the green-felt lining of antique camera
-    cases, and the green-tinted safelights of B&W darkrooms.
-  ─ Both modes have significantly richer chroma (+30–50%) so the
-    palette reads as crafted rather than defaulted.
-
-  Light mode: vellum ivory paper, deep warm ink, bottle-green accent.
-  Dark  mode: deep warm obsidian, rich cream, bright jade accent.
-*/
-
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
 
-  /* ── Surfaces ─────────────────────────────────────────────────────── */
+  /* ── Surfaces (Light default) ─────────────────────────────────────── */
   --background: oklch(0.975 0.016 72);
-  /* vellum ivory            */
   --foreground: oklch(0.12 0.026 40);
-  /* deep warm charcoal ink  */
 
-  --card: oklch(0.983 0.013 70);
-  /* slightly brighter paper */
+  --card: oklch(0.985 0.012 70);
   --card-foreground: oklch(0.12 0.026 40);
 
-  --popover: oklch(0.983 0.013 70);
+  --popover: oklch(0.985 0.012 70);
   --popover-foreground: oklch(0.12 0.026 40);
 
   /* ── Brand — bottle green ─────────────────────────────────────────── */
   --primary: oklch(0.36 0.100 155);
-  /* deep bottle green       */
   --primary-foreground: oklch(0.978 0.010 70);
 
   /* ── Supporting surfaces ──────────────────────────────────────────── */
   --secondary: oklch(0.938 0.018 68);
-  /* warm linen              */
   --secondary-foreground: oklch(0.16 0.024 42);
 
   --muted: oklch(0.938 0.018 68);
-  --muted-foreground: oklch(0.50 0.022 52);
-  /* warm stone mid-tone     */
+  --muted-foreground: oklch(0.45 0.022 52);
 
-  --accent: oklch(0.36 0.100 155 / 0.08);
-  --accent-foreground: oklch(0.36 0.100 155);
+  --accent: oklch(0.36 0.100 155 / 0.10);
+  --accent-foreground: oklch(0.32 0.100 155);
 
   /* ── State ────────────────────────────────────────────────────────── */
-  --destructive: oklch(0.52 0.22 25);
-  --destructive-foreground: oklch(0.975 0.010 68);
+  --destructive: oklch(0.50 0.21 25);
+  --destructive-foreground: oklch(0.98 0.010 68);
 
   /* ── Chrome ───────────────────────────────────────────────────────── */
-  --border: oklch(0.882 0.020 65);
-  /* warm parchment rule     */
-  --input: oklch(0.882 0.020 65);
+  --border: oklch(0.87 0.020 65);
+  --input: oklch(0.87 0.020 65);
   --ring: oklch(0.36 0.100 155);
   --radius: 0rem;
 
   /* ── About section tokens ─────────────────────────────────────────── */
-  --about-rule: oklch(0.882 0.020 65);
-  --about-ghost: oklch(0.12 0.026 40 / 0.028);
-  /* ghost numerals  */
+  --about-rule: oklch(0.87 0.020 65);
+  --about-ghost: oklch(0.12 0.026 40 / 0.032);
   --about-stat: oklch(0.12 0.026 40);
-  --about-meta: oklch(0.50 0.022 52);
+  --about-meta: oklch(0.45 0.022 52);
 
-  /* ── Contact section tokens (always dark surface) ─────────────────── */
+  /* ── Contact section tokens (dark archival surface, WCAG AA contrast) */
   --contact-bg: oklch(0.12 0.026 40);
-  /* = foreground            */
-  --contact-surface: oklch(0.18 0.028 42);
-  /* panel card              */
-  --contact-rule: oklch(1 0 0 / 0.09);
-  --contact-text: oklch(1 0 0 / 0.78);
-  --contact-meta: oklch(1 0 0 / 0.48);
-  --contact-ghost: oklch(1 0 0 / 0.032);
-  --contact-pill: oklch(1 0 0 / 0.13);
+  --contact-surface: oklch(0.175 0.028 42);
+  --contact-rule: oklch(1 0 0 / 0.14);
+  --contact-text: oklch(0.955 0.014 72);
+  --contact-meta: oklch(0.77 0.016 68);
+  --contact-ghost: oklch(1 0 0 / 0.038);
+  --contact-pill: oklch(1 0 0 / 0.20);
+  --contact-btn-bg: oklch(0.96 0.012 72);
+  --contact-btn-fg: oklch(0.12 0.026 40);
+
+  /* ── Scrollbar tokens ─────────────────────────────────────────────── */
+  --scrollbar-track: oklch(0.938 0.018 68);
+  --scrollbar-thumb: oklch(0.36 0.100 155 / 0.42);
+  --scrollbar-thumb-hover: oklch(0.36 0.100 155 / 0.68);
 
   /* ── Charts ───────────────────────────────────────────────────────── */
   --chart-1: oklch(0.488 0.243 264.376);
@@ -111,86 +87,116 @@
   --shimmer-highlight: oklch(0.99 0.008 68 / 0.70);
 }
 
+/* Reflect explicit meta[name="color-scheme"] override in CSS */
+html:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+html:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+/* Shared dark palette tokens — applied via .dark OR OS preference when not forced light */
 .dark {
   color-scheme: dark;
 
-  /* ── Surfaces ─────────────────────────────────────────────────────── */
-  --background: oklch(0.108 0.028 42);
-  /* deep warm obsidian      */
+  --background: oklch(0.115 0.024 42);
   --foreground: oklch(0.955 0.016 72);
-  /* rich warm cream         */
 
-  --card: oklch(0.150 0.028 42);
+  --card: oklch(0.155 0.024 42);
   --card-foreground: oklch(0.955 0.016 72);
 
-  --popover: oklch(0.150 0.028 42);
+  --popover: oklch(0.155 0.024 42);
   --popover-foreground: oklch(0.955 0.016 72);
 
-  /* ── Brand — jade green ───────────────────────────────────────────── */
-  --primary: oklch(0.76 0.148 155);
-  /* bright jade             */
-  --primary-foreground: oklch(0.108 0.028 42);
+  --primary: oklch(0.74 0.142 155);
+  --primary-foreground: oklch(0.115 0.024 42);
 
-  /* ── Supporting surfaces ──────────────────────────────────────────── */
-  --secondary: oklch(0.198 0.028 42);
+  --secondary: oklch(0.20 0.024 42);
   --secondary-foreground: oklch(0.955 0.016 72);
 
-  --muted: oklch(0.198 0.028 42);
-  --muted-foreground: oklch(0.62 0.022 65);
-  /* warm caramel mid-tone   */
+  --muted: oklch(0.20 0.024 42);
+  --muted-foreground: oklch(0.72 0.018 66);
 
-  --accent: oklch(0.76 0.148 155 / 0.14);
-  --accent-foreground: oklch(0.76 0.148 155);
+  --accent: oklch(0.74 0.142 155 / 0.16);
+  --accent-foreground: oklch(0.78 0.142 155);
 
-  /* ── State ────────────────────────────────────────────────────────── */
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
+  --destructive: oklch(0.65 0.21 25);
+  --destructive-foreground: oklch(0.98 0.010 70);
 
-  /* ── Chrome ───────────────────────────────────────────────────────── */
-  --border: oklch(0.198 0.028 42);
-  --input: oklch(0.198 0.028 42);
-  --ring: oklch(0.76 0.148 155);
+  --border: oklch(0.24 0.022 44);
+  --input: oklch(0.24 0.022 44);
+  --ring: oklch(0.74 0.142 155);
 
-  /* ── About section tokens (dark) ──────────────────────────────────── */
-  --about-rule: oklch(0.198 0.028 42);
-  --about-ghost: oklch(0.955 0.016 72 / 0.028);
+  --about-rule: oklch(0.24 0.022 44);
+  --about-ghost: oklch(0.955 0.016 72 / 0.032);
   --about-stat: oklch(0.955 0.016 72);
-  --about-meta: oklch(0.62 0.022 65);
+  --about-meta: oklch(0.72 0.018 66);
 
-  /* ── Contact section tokens (dark — inverts to light bg) ──────────── */
-  --contact-bg: oklch(0.955 0.016 72);
-  /* inverted in dark mode   */
-  --contact-surface: oklch(0.900 0.016 70);
-  --contact-rule: oklch(0.108 0.028 42 / 0.14);
-  --contact-text: oklch(0.108 0.028 42 / 0.72);
-  --contact-meta: oklch(0.108 0.028 42 / 0.45);
-  --contact-ghost: oklch(0.108 0.028 42 / 0.038);
-  --contact-pill: oklch(0.108 0.028 42 / 0.12);
+  --contact-bg: oklch(0.145 0.024 42);
+  --contact-surface: oklch(0.195 0.026 42);
+  --contact-rule: oklch(1 0 0 / 0.14);
+  --contact-text: oklch(0.955 0.016 72);
+  --contact-meta: oklch(0.76 0.018 68);
+  --contact-ghost: oklch(1 0 0 / 0.038);
+  --contact-pill: oklch(1 0 0 / 0.20);
+  --contact-btn-bg: oklch(0.955 0.016 72);
+  --contact-btn-fg: oklch(0.12 0.024 42);
 
-  /* ── Charts ───────────────────────────────────────────────────────── */
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-
-  /* ── Sidebar ──────────────────────────────────────────────────────── */
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  --scrollbar-track: oklch(0.155 0.024 42);
+  --scrollbar-thumb: oklch(0.74 0.142 155 / 0.36);
+  --scrollbar-thumb-hover: oklch(0.74 0.142 155 / 0.62);
 
   --shimmer-highlight: oklch(0.28 0.012 45 / 0.65);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+
+    --background: oklch(0.115 0.024 42);
+    --foreground: oklch(0.955 0.016 72);
+    --card: oklch(0.155 0.024 42);
+    --card-foreground: oklch(0.955 0.016 72);
+    --popover: oklch(0.155 0.024 42);
+    --popover-foreground: oklch(0.955 0.016 72);
+    --primary: oklch(0.74 0.142 155);
+    --primary-foreground: oklch(0.115 0.024 42);
+    --secondary: oklch(0.20 0.024 42);
+    --secondary-foreground: oklch(0.955 0.016 72);
+    --muted: oklch(0.20 0.024 42);
+    --muted-foreground: oklch(0.72 0.018 66);
+    --accent: oklch(0.74 0.142 155 / 0.16);
+    --accent-foreground: oklch(0.78 0.142 155);
+    --destructive: oklch(0.65 0.21 25);
+    --destructive-foreground: oklch(0.98 0.010 70);
+    --border: oklch(0.24 0.022 44);
+    --input: oklch(0.24 0.022 44);
+    --ring: oklch(0.74 0.142 155);
+    --about-rule: oklch(0.24 0.022 44);
+    --about-ghost: oklch(0.955 0.016 72 / 0.032);
+    --about-stat: oklch(0.955 0.016 72);
+    --about-meta: oklch(0.72 0.018 66);
+    --contact-bg: oklch(0.145 0.024 42);
+    --contact-surface: oklch(0.195 0.026 42);
+    --contact-rule: oklch(1 0 0 / 0.14);
+    --contact-text: oklch(0.955 0.016 72);
+    --contact-meta: oklch(0.76 0.018 68);
+    --contact-ghost: oklch(1 0 0 / 0.038);
+    --contact-pill: oklch(1 0 0 / 0.20);
+    --contact-btn-bg: oklch(0.955 0.016 72);
+    --contact-btn-fg: oklch(0.12 0.024 42);
+    --scrollbar-track: oklch(0.155 0.024 42);
+    --scrollbar-thumb: oklch(0.74 0.142 155 / 0.36);
+    --scrollbar-thumb-hover: oklch(0.74 0.142 155 / 0.62);
+    --shimmer-highlight: oklch(0.28 0.012 45 / 0.65);
+  }
+}
+
 @theme inline {
-  --font-sans: "Epilogue", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-serif: "Syne", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-mono: var(--font-mono), ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  --font-sans: var(--font-epilogue), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-syne), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
 
   /* ── Core colour map ─────────────────────────────────────────────── */
   --color-background: var(--background);
@@ -221,10 +227,10 @@
   --color-chart-5: var(--chart-5);
 
   /* ── Radius scale ────────────────────────────────────────────────── */
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) + 2px);
+  --radius-md: calc(var(--radius) + 4px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 8px);
 
   /* ── Sidebar ─────────────────────────────────────────────────────── */
   --color-sidebar: var(--sidebar);
@@ -248,6 +254,8 @@
   --color-contact-meta: var(--contact-meta);
   --color-contact-ghost: var(--contact-ghost);
   --color-contact-pill: var(--contact-pill);
+  --color-contact-btn-bg: var(--contact-btn-bg);
+  --color-contact-btn-fg: var(--contact-btn-fg);
 }
 
 /* ===================================
@@ -255,22 +263,23 @@
    =================================== */
 
 @layer base {
-
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "kern" 1, "liga" 1, "calt" 1, "ss01" 1, "ss02" 1;
-    overflow-x: hidden;
-    /* Bottle-green thumb matches the new primary */
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    overflow-x: clip;
+    scroll-padding-top: 6rem;
     scrollbar-width: thin;
-    scrollbar-color: oklch(0.36 0.100 155 / 0.30) oklch(0.938 0.018 68);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    accent-color: var(--primary);
   }
 
   body {
     @apply bg-background text-foreground;
     min-height: 100svh;
-    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-wrap: break-word;
     line-height: 1.65;
     letter-spacing: -0.012em;
   }
@@ -282,12 +291,18 @@
     @apply border-border;
   }
 
-  *:focus {
-    outline: none;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   a {
-    @apply transition-colors duration-300;
+    @apply transition-colors duration-200;
     text-decoration: none;
   }
 
@@ -304,42 +319,43 @@
     -webkit-user-drag: none;
   }
 
-  /* WebKit scrollbar — light */
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+  /* Prevent scroll chaining beneath native modal dialogs without mutating body overflow */
+  dialog:modal {
+    overscroll-behavior: contain;
   }
 
-  ::-webkit-scrollbar-track {
-    background: oklch(0.938 0.018 68);
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
   }
 
-  ::-webkit-scrollbar-thumb {
-    background: oklch(0.36 0.100 155 / 0.30);
-    border-radius: 100px;
-    transition: background-color 0.3s ease;
-  }
+  @supports not (scrollbar-color: auto) {
+    html {
+      scrollbar-width: auto;
+    }
 
-  ::-webkit-scrollbar-thumb:hover {
-    background: oklch(0.36 0.100 155 / 0.55);
-  }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
 
-  /* WebKit scrollbar — dark */
-  .dark ::-webkit-scrollbar-track {
-    background: oklch(0.150 0.028 42);
-  }
+    ::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
 
-  .dark ::-webkit-scrollbar-thumb {
-    background: oklch(0.76 0.148 155 / 0.28);
-  }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 100px;
+    }
 
-  .dark ::-webkit-scrollbar-thumb:hover {
-    background: oklch(0.76 0.148 155 / 0.50);
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+    }
   }
 }
 
 /* ===================================
-   ANIMATIONS
+   ANIMATIONS & UTILITIES
    =================================== */
 
 @keyframes reveal {
@@ -348,7 +364,6 @@
     transform: translateY(30px) scale(0.98);
     filter: blur(4px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -356,194 +371,35 @@
   }
 }
 
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 @keyframes shimmer {
   from {
     background-position: -1000px 0;
   }
-
   to {
     background-position: 1000px 0;
   }
 }
 
-/* ===================================
-   VISUAL UTILITIES
-   =================================== */
-
-.reveal {
-  animation: reveal 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-
-.smooth-reveal {
-  opacity: 0;
-  transform: translateY(40px);
-  filter: blur(4px);
-  transition:
-    opacity 1.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-    filter 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.smooth-reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
-}
-
 .shimmer {
-  background: linear-gradient(90deg,
-      transparent,
-      var(--shimmer-highlight),
-      transparent);
+  background: linear-gradient(90deg, transparent, var(--shimmer-highlight), transparent);
   background-size: 1000px 100%;
   animation: shimmer 2s infinite;
 }
 
-/* ── Grain ─────────────────────────────────────────────────────────────
-   z-index 100: above page content; lightboxes/modals must be ≥ 101.
-   multiply blend keeps grain visually neutral on both warm + cool tones.
-*/
 .grain::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 100;
-  opacity: 0.032;
+  opacity: 0.028;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.4'/%3E%3C/svg%3E");
   mix-blend-mode: multiply;
 }
 
-.grain::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  /* Warm-green tinted vignette — subtle reference to the new primary */
-  box-shadow: inset 0 0 220px oklch(0.10 0.03 140 / 0.04);
-  pointer-events: none;
-  z-index: 99;
-}
-
-/* ── Glass ───────────────────────────────────────────────────────────── */
-.glass {
-  background: oklch(0.975 0.016 72 / 0.82);
-  backdrop-filter: blur(12px) saturate(180%);
-  -webkit-backdrop-filter: blur(12px) saturate(180%);
-  border: 1px solid oklch(0.882 0.020 65 / 0.6);
-}
-
-.glass-dark {
-  background: oklch(0.12 0.026 40 / 0.82);
-  backdrop-filter: blur(12px) saturate(180%);
-  -webkit-backdrop-filter: blur(12px) saturate(180%);
-  border: 1px solid oklch(0.28 0.025 48 / 0.35);
-}
-
-/* ===================================
-   SECTION HELPERS
-   =================================== */
-
-/* Ghost decorative numerals in the About section */
-.about-ghost-numeral {
-  color: var(--about-ghost);
-  font-family: var(--font-serif);
-  font-weight: 700;
-  line-height: 1;
-  pointer-events: none;
-  user-select: none;
-}
-
-/* Panel card surface inside the Contact footer */
-.contact-surface {
-  background-color: var(--contact-surface);
-}
-
-/* Underline-only input for the Contact footer */
-.contact-input {
-  width: 100%;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--contact-rule);
-  padding: 0.625rem 0;
-  font-size: 0.875rem;
-  color: var(--contact-bg);
-  transition: border-color 0.3s ease;
-  outline: none;
-  resize: none;
-}
-
-/* Light-on-dark variant — the actual dark footer */
-.contact-section .contact-input {
-  color: oklch(1 0 0 / 0.92);
-  border-bottom-color: var(--contact-rule);
-}
-
-.contact-section .contact-input::placeholder {
-  color: oklch(1 0 0 / 0.28);
-}
-
-.contact-section .contact-input:focus {
-  border-bottom-color: oklch(1 0 0 / 0.65);
-}
-
-/* ===================================
-   INTERACTIVE UTILITIES
-   =================================== */
-
-.magnetic {
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.magnetic:hover {
-  transform: translateY(-2px);
-}
-
-.ease-out-expo {
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.ease-smooth {
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.ease-bounce {
-  transition-timing-function: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+.dark .grain::before {
+  mix-blend-mode: screen;
+  opacity: 0.022;
 }
 
 .scrollbar-hide {
@@ -555,43 +411,40 @@
   display: none;
 }
 
-.gpu-accelerated {
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
 /* ===================================
    FOCUS & ACCESSIBILITY
    =================================== */
 
-*:focus-visible {
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
-  transition: outline-offset 0.15s ease;
   border-radius: var(--radius-sm);
 }
 
-button:focus-visible,
-a:focus-visible {
-  outline-offset: 5px;
+/* ===================================
+   FORM VALIDATION (:user-invalid)
+   =================================== */
+
+.field-control:is(:user-invalid, [aria-invalid="true"]) {
+  border-color: var(--destructive);
+}
+
+.field-control:is(:user-valid) {
+  border-color: var(--primary);
 }
 
 /* ===================================
    TEXT SELECTION
    =================================== */
 
-/*
-  Bottle-green selection tint — visible against both light and image
-  backgrounds. 20% opacity preserves legibility of selected text.
-*/
 ::selection {
-  background-color: oklch(0.36 0.100 155 / 0.18);
+  background-color: oklch(0.36 0.100 155 / 0.22);
   color: var(--foreground);
   text-shadow: none;
 }
 
 .dark ::selection {
-  background-color: oklch(0.76 0.148 155 / 0.22);
+  background-color: oklch(0.74 0.142 155 / 0.26);
   color: var(--foreground);
 }
 
@@ -600,7 +453,6 @@ a:focus-visible {
    =================================== */
 
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {
@@ -613,24 +465,25 @@ a:focus-visible {
     scroll-behavior: auto !important;
   }
 
-  .grain::before,
-  .grain::after {
+  .grain::before {
     display: none;
   }
 }
 
 /* ===================================
-   TOUCH TARGETS (WCAG 2.5.8)
+   TOUCH TARGETS (WCAG 2.5.8 / 2.5.5)
+   Apply only to standalone controls & nav links — never inline prose links or indicator dots
    =================================== */
 
 @media (hover: none) and (pointer: coarse) {
-
-  button,
-  a,
-  input,
-  select,
-  textarea,
-  [role="button"] {
+  :where(
+    button:not(.compact-target),
+    nav a,
+    input:not([type="checkbox"], [type="radio"]),
+    select,
+    textarea,
+    [role="button"]
+  ) {
     min-height: 44px;
     min-width: 44px;
   }
@@ -649,8 +502,7 @@ a:focus-visible {
     --primary: oklch(0 0 0);
   }
 
-  .grain::before,
-  .grain::after {
+  .grain::before {
     display: none;
   }
 }
@@ -660,9 +512,7 @@ a:focus-visible {
    =================================== */
 
 @media print {
-
   .grain::before,
-  .grain::after,
   nav,
   button,
   .no-print {

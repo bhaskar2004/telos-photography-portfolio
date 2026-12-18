@@ -1,12 +1,11 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Syne, Epilogue } from "next/font/google"
+import { Syne, Epilogue, IBM_Plex_Mono } from "next/font/google"
 import SmoothScroll from "@/components/smooth-scroll"
 import Particles from "@/components/particles"
 import BackToTop from "@/components/back-to-top"
+import { CommandPalette } from "@/components/command-palette"
 import "./globals.css"
-
-// ─── Constants ────────────────────────────────────────────────────────────────
 
 const SITE_URL = "https://fresnel.bhaskar.xyz"
 const SITE_NAME = "Fresnel Photography"
@@ -15,11 +14,9 @@ const SITE_DESCRIPTION =
   "Fresnel is a premier photography studio by Bhaskar, specializing in archival storytelling, editorial commissions, and cinematic landscapes. Discover intentional photography in Bengaluru, India."
 const OG_IMAGE = "/og-image.png"
 
-// ─── Fonts ────────────────────────────────────────────────────────────────────
-
 const syne = Syne({
   subsets: ["latin"],
-  variable: "--font-serif",
+  variable: "--font-syne",
   display: "swap",
   weight: ["400", "500", "600", "700", "800"],
   preload: true,
@@ -27,13 +24,19 @@ const syne = Syne({
 
 const epilogue = Epilogue({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-epilogue",
   display: "swap",
   weight: ["300", "400", "500", "600", "700"],
   preload: true,
 })
 
-// ─── Metadata ─────────────────────────────────────────────────────────────────
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  variable: "--font-plex-mono",
+  display: "swap",
+  weight: ["400", "500", "600"],
+  preload: false,
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -80,10 +83,10 @@ export const metadata: Metadata = {
     images: [
       {
         url: OG_IMAGE,
-        width: 1200,
-        height: 630,
+        width: 640,
+        height: 640,
         alt: `${SITE_NAME} — Portfolio`,
-        type: "image/jpeg",
+        type: "image/png",
       },
     ],
   },
@@ -92,7 +95,8 @@ export const metadata: Metadata = {
     site: "@fresnelphotography",
     creator: "@fresnelphotography",
     title: SITE_TITLE,
-    description: "Archival photography portfolio focused on intentional storytelling and cinematic visuals.",
+    description:
+      "Archival photography portfolio focused on intentional storytelling and cinematic visuals.",
     images: [
       {
         url: OG_IMAGE,
@@ -113,37 +117,19 @@ export const metadata: Metadata = {
   },
 }
 
-// ─── Viewport ─────────────────────────────────────────────────────────────────
-
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    // Use the actual background colour per scheme — not black for both.
-    // Light: linen-white (#f5f6f4 ≈ oklch 0.96 0.01 70)
-    // Dark:  midnight-deep (#23252a ≈ oklch 0.14 0.02 260)
-    { media: "(prefers-color-scheme: light)", color: "#f5f6f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#23252a" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f4ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#191816" },
   ],
 }
 
-// ─── Structured Data ──────────────────────────────────────────────────────────
-
-/**
- * Escape `<` to prevent a crafted string (e.g. a description containing
- * `</script><script>alert(1)`) from breaking out of the surrounding script tag.
- * Apply to every JSON-LD block.
- */
 function sanitizeJsonLd(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c")
 }
 
-/**
- * A single @graph block is preferred over two <script> tags:
- *  - crawlers (Google, Bing) can resolve cross-entity relationships within it
- *  - one fewer inline script for the browser to parse
- *  - no duplicate @context declarations
- */
 const jsonLdGraph = {
   "@context": "https://schema.org",
   "@graph": [
@@ -151,18 +137,9 @@ const jsonLdGraph = {
       "@type": "BreadcrumbList",
       "@id": `${SITE_URL}/#breadcrumb`,
       itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: SITE_URL,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Gallery",
-          item: `${SITE_URL}/gallery`,
-        },
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Gallery", item: `${SITE_URL}/gallery` },
+        { "@type": "ListItem", position: 3, name: "Contact", item: `${SITE_URL}/contact` },
       ],
     },
     {
@@ -176,9 +153,7 @@ const jsonLdGraph = {
         "https://bhaskar.xyz",
       ],
       jobTitle: "Photographer",
-      worksFor: {
-        "@id": `${SITE_URL}/#business`
-      },
+      worksFor: { "@id": `${SITE_URL}/#business` },
       description: SITE_DESCRIPTION,
     },
     {
@@ -197,29 +172,20 @@ const jsonLdGraph = {
         addressCountry: "IN",
       },
       priceRange: "$$",
-      openingHoursSpecification: {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-          "Saturday",
-          "Sunday",
-        ],
-        opens: "00:00",
-        closes: "23:59",
-      },
       founder: { "@id": `${SITE_URL}/#person` },
-      knowsAbout: ["Photography", "Archival Storytelling", "Cinematic Visuals", "Editorial Photography"],
+      knowsAbout: [
+        "Photography",
+        "Archival Storytelling",
+        "Cinematic Visuals",
+        "Editorial Photography",
+      ],
     },
   ],
 }
 
 const safeJsonLd = sanitizeJsonLd(jsonLdGraph)
 
-// ─── Layout ───────────────────────────────────────────────────────────────────
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem("fresnel-theme");var d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;var r=document.documentElement;if(d)r.classList.add("dark");if(s==="light")r.classList.add("light");var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s||"light dark";}catch(e){}})();`
 
 export default function RootLayout({
   children,
@@ -230,27 +196,22 @@ export default function RootLayout({
     <html
       lang="en"
       dir="ltr"
-      className={`${syne.variable} ${epilogue.variable}`}
+      className={`${syne.variable} ${epilogue.variable} ${plexMono.variable}`}
       suppressHydrationWarning
     >
       <head>
+        <meta name="color-scheme" content="light dark" />
+        <script
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+        />
         <script
           type="application/ld+json"
-          // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: safeJsonLd }}
         />
       </head>
-      <body
-        // `antialiased` is already declared on html in globals.css and inherits —
-        // no need to repeat it here.
-        // `min-h-svh` avoids the iOS "100vh includes browser chrome" height jump.
-        className="min-h-svh font-sans bg-background text-foreground"
-      >
-        {/* Skip-to-content for keyboard / screen-reader users */}
+      <body className="min-h-svh font-sans bg-background text-foreground grain">
         <a
           href="#main-content"
-          // z-[200] ensures it renders above the grain overlay (z-100)
-          // and the vignette (z-99) when focused
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded focus:bg-background focus:px-4 focus:py-2 focus:text-foreground focus:outline focus:outline-2 focus:outline-ring"
         >
           Skip to content
@@ -259,7 +220,8 @@ export default function RootLayout({
         <SmoothScroll>
           <Particles />
           <BackToTop />
-          <div className="relative flex min-h-svh flex-col">
+          <CommandPalette />
+          <div className="relative z-[2] flex min-h-svh flex-col">
             <main id="main-content" className="flex-1">
               {children}
             </main>

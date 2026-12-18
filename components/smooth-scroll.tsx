@@ -1,69 +1,86 @@
 "use client"
 
 import { ReactLenis, type LenisRef } from "lenis/react"
-import { useEffect, useRef } from "react"
+import { MotionConfig } from "framer-motion"
+import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 
 interface SmoothScrollProps {
-    children: React.ReactNode
+  children: React.ReactNode
 }
 
 export default function SmoothScroll({ children }: SmoothScrollProps) {
-    const lenisRef = useRef<LenisRef>(null)
-    const pathname = usePathname()
+  const lenisRef = useRef<LenisRef>(null)
+  const pathname = usePathname()
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
 
-    // Respect the user's OS-level "reduce motion" preference.
-    // When active, disable smooth scrolling entirely — Lenis otherwise overrides
-    // the browser's own prefers-reduced-motion behaviour for wheel/touch events.
-    const prefersReducedMotion =
-        typeof window !== "undefined"
-            ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-            : false
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const sync = () => setPrefersReducedMotion(mq.matches)
+    sync()
+    mq.addEventListener("change", sync)
+    return () => mq.removeEventListener("change", sync)
+  }, [])
 
-    // Scroll to top on route change.
-    // Next.js App Router does not guarantee this for soft navigations;
-    // Lenis keeps its own scroll position, so we reset it explicitly.
-    useEffect(() => {
-        lenisRef.current?.lenis?.scrollTo(0, { immediate: true })
-    }, [pathname])
-
-    // Stop Lenis when the page is hidden (e.g. tab switch) and resume on return.
-    // Without this, the rAF loop keeps running in the background, wasting CPU.
-    useEffect(() => {
-        const lenis = lenisRef.current?.lenis
-        if (!lenis) return
-
-        const handleVisibilityChange = () => {
-            if (document.hidden) {
-                lenis.stop()
-            } else {
-                lenis.start()
-            }
+  // Reset scroll on route change unless navigating to a hash target
+  useEffect(() => {
+    const hash = window.location.hash
+    if (hash) {
+      const timer = setTimeout(() => {
+        const target = document.querySelector(hash)
+        if (target) {
+          if (lenisRef.current?.lenis) {
+            lenisRef.current.lenis.scrollTo(target as HTMLElement, { offset: -80 })
+          } else {
+            target.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" })
+          }
         }
-
-        document.addEventListener("visibilitychange", handleVisibilityChange)
-        return () =>
-            document.removeEventListener("visibilitychange", handleVisibilityChange)
-    }, [])
-
-    if (prefersReducedMotion) {
-        // Render children without any scroll wrapper — native scroll only
-        return <>{children}</>
+      }, 60)
+      return () => clearTimeout(timer)
     }
 
-    return (
-        <ReactLenis
-            ref={lenisRef}
-            root
-            options={{
-                lerp: 0.1,         // interpolation factor — controls "heaviness"
-                duration: 1.5,     // gesture duration in seconds
-                smoothWheel: true, // smooth mouse-wheel events
-                syncTouch: false,  // native momentum on touch; Lenis touch feels unnatural
-                overscroll: false, // prevent Lenis from handling elastic overscroll (let the OS do it)
-            }}
-        >
-            {children}
-        </ReactLenis>
-    )
+    lenisRef.current?.lenis?.scrollTo(0, { immediate: true })
+    if (!lenisRef.current?.lenis) {
+      window.scrollTo(0, 0)
+    }
+  }, [pathname, prefersReducedMotion])
+
+  // Pause Lenis RAF when tab is hidden
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      const lenis = lenisRef.current?.lenis
+      if (!lenis) return
+      if (document.hidden) {
+        lenis.stop()
+      } else {
+        lenis.start()
+      }
+    }
+
+    document.addEventListener("visibilitychange", handleVisibilityChange)
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange)
+  }, [])
+
+  if (prefersReducedMotion) {
+    return <MotionConfig reducedMotion="user">{children}</MotionConfig>
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <ReactLenis
+        ref={lenisRef}
+        root
+        options={{
+          lerp: 0.1,
+          duration: 1.4,
+          smoothWheel: true,
+          syncTouch: false,
+          overscroll: false,
+          prevent: (node) => Boolean(node.closest("dialog")),
+        }}
+      >
+        {children}
+      </ReactLenis>
+    </MotionConfig>
+  )
 }
